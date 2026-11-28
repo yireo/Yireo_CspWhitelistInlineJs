@@ -31,6 +31,7 @@ class AddCspInlineScriptsTest extends TestCase
 
     /**
      * @magentoConfigFixture csp_whitelist_inline_js/settings/mode custom
+     * @magentoCache full_page disabled
      */
     public function testAddsNonceToStaticScriptsOfWhitelistedBlockInModeCustom()
     {
@@ -90,6 +91,7 @@ class AddCspInlineScriptsTest extends TestCase
 
     /**
      * @magentoConfigFixture csp_whitelist_inline_js/settings/mode all
+     * @magentoCache full_page disabled
      */
     public function testAddsNonceToStaticScriptsOfAnyBlockInModeAll()
     {
@@ -132,6 +134,48 @@ class AddCspInlineScriptsTest extends TestCase
         }
     }
 
+    /**
+     * @magentoConfigFixture csp_whitelist_inline_js/settings/mode custom
+     * @magentoCache full_page enabled
+     */
+    public function testAddsHashInsteadOfNonceOnCacheablePagesInNonceMode()
+    {
+        $html = $this->renderBlock(['csp_whitelist' => true]);
+
+        $this->assertStringContainsString('<script>var a = 1;</script>', $html);
+        $this->assertSame(1, substr_count($html, 'nonce='));
+        $this->assertSame([], $this->getScriptSrcNonces());
+        $this->assertContains($this->hash('var a = 1;'), $this->getScriptSrcHashes());
+    }
+
+    /**
+     * @magentoConfigFixture csp_whitelist_inline_js/settings/mode custom
+     * @magentoConfigFixture current_store csp_utilities/settings/inline_script_mode hash
+     */
+    public function testAddsHashOnlyForStaticScriptsOfWhitelistedBlockInHashMode()
+    {
+        $html = $this->renderBlock(['csp_whitelist' => true]);
+
+        $this->assertStringContainsString('<script>var a = 1;</script>', $html);
+        $this->assertSame(1, substr_count($html, 'nonce='));
+
+        $hashes = $this->getScriptSrcHashes();
+        $this->assertContains($this->hash('var a = 1;'), $hashes);
+        foreach (['var b = 2;', 'var c = 3;', "alert('child');", ';', '{}'] as $script) {
+            $this->assertNotContains($this->hash($script), $hashes, 'Hash added for: ' . $script);
+        }
+    }
+
+    /**
+     * @magentoConfigFixture csp_whitelist_inline_js/settings/mode custom
+     * @magentoConfigFixture current_store csp_utilities/settings/inline_script_mode hash
+     */
+    public function testAddsNoHashForNonWhitelistedBlockInHashMode()
+    {
+        $this->assertSame(self::HTML, $this->renderBlock([]));
+        $this->assertSame([], $this->getScriptSrcHashes());
+    }
+
     private function renderBlock(array $data, string $name = ''): string
     {
         $data = array_merge([
@@ -158,5 +202,25 @@ class AddCspInlineScriptsTest extends TestCase
         }
 
         return $nonces;
+    }
+
+    /**
+     * @return string[]
+     */
+    private function getScriptSrcHashes(): array
+    {
+        $hashes = [];
+        foreach (ObjectManager::getInstance()->get(DynamicCollector::class)->collect() as $policy) {
+            if ($policy instanceof FetchPolicy && $policy->getId() === 'script-src') {
+                $hashes = array_merge($hashes, array_keys($policy->getHashes()));
+            }
+        }
+
+        return $hashes;
+    }
+
+    private function hash(string $script): string
+    {
+        return base64_encode(hash('sha256', $script, true));
     }
 }
