@@ -94,6 +94,27 @@ class ConfigTest extends TestCase
         $this->assertSame([true, true], [$config->logging(), $config->logging()]);
     }
 
+    public function testCachesLoggingPerStore(): void
+    {
+        $store1 = $this->createMock(StoreInterface::class);
+        $store1->method('getId')->willReturn(1);
+        $store2 = $this->createMock(StoreInterface::class);
+        $store2->method('getId')->willReturn(2);
+        $storeManager = $this->createMock(StoreManagerInterface::class);
+        $storeManager->method('getStore')->willReturnOnConsecutiveCalls($store1, $store2, $store1, $store2);
+
+        $scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $scopeConfig->expects($this->exactly(2))
+            ->method('getValue')
+            ->willReturnCallback(fn (string $path, string $scope, StoreInterface $store) => $store === $store1 ? '1' : '0');
+
+        $config = $this->getConfig($scopeConfig, State::MODE_DEVELOPER, null, $storeManager);
+        $this->assertSame(
+            [true, false, true, false],
+            [$config->logging(), $config->logging(), $config->logging(), $config->logging()]
+        );
+    }
+
     public function testLoggingIsDisabledWithoutStore(): void
     {
         $storeManager = $this->createMock(StoreManagerInterface::class);

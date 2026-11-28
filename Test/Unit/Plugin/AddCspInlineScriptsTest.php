@@ -99,6 +99,23 @@ class AddCspInlineScriptsTest extends TestCase
         $this->getPlugin()->afterToHtml($block, self::SCRIPT);
     }
 
+    public function testDetectsUppercaseScriptTags(): void
+    {
+        $block = $this->createMock(Template::class);
+        $html = '<SCRIPT>alert(1);</SCRIPT>';
+        $this->allowBlock->expects($this->once())->method('allow')->willReturn(true);
+        $this->templateScriptFilter->expects($this->once())
+            ->method('filter')
+            ->with($block, [$html])
+            ->willReturn([$html]);
+        $this->replaceInlineScripts->expects($this->once())
+            ->method('replaceScripts')
+            ->with($html, [$html])
+            ->willReturn('<SCRIPT nonce="abc">alert(1);</SCRIPT>');
+
+        $this->assertSame('<SCRIPT nonce="abc">alert(1);</SCRIPT>', $this->getPlugin()->afterToHtml($block, $html));
+    }
+
     public function testCastsNullHtmlToString(): void
     {
         $block = $this->createMock(Template::class);

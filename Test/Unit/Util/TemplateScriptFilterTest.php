@@ -70,6 +70,55 @@ PHTML;
     }
 
     /**
+     * @dataProvider getPhpTemplates
+     */
+    public function testNeverMatchesScriptsWithPhpCodeAnywhere(string $template, string $script): void
+    {
+        file_put_contents($this->templateFile, $template);
+        $filter = new TemplateScriptFilter(new ScriptFinder(), new FileDriver());
+
+        $this->assertSame([], $filter->filter($this->getBlock($this->templateFile), [$script]));
+    }
+
+    public static function getPhpTemplates(): array
+    {
+        return [
+            'opening tag' => [
+                '<script type="<?= $type ?>">var a = 1;</script>',
+                '<script type="text/javascript">var a = 1;</script>',
+            ],
+            'php open tag in body' => [
+                '<script>var a = <?php echo 1 ?>;</script>',
+                '<script>var a = 1;</script>',
+            ],
+        ];
+    }
+
+    public function testCachesScriptsPerTemplateFile(): void
+    {
+        $otherTemplateFile = (string)tempnam(sys_get_temp_dir(), 'csp');
+        file_put_contents($otherTemplateFile, '<script>var other = 1;</script>');
+
+        try {
+            $filter = new TemplateScriptFilter(new ScriptFinder(), new FileDriver());
+            $scripts = ['<script>var a = 1;</script>', '<script>var other = 1;</script>'];
+
+            $this->assertSame([$scripts[0]], $filter->filter($this->getBlock($this->templateFile), $scripts));
+            $this->assertSame([$scripts[1]], $filter->filter($this->getBlock($otherTemplateFile), $scripts));
+        } finally {
+            unlink($otherTemplateFile);
+        }
+    }
+
+    public function testKeepsDuplicateScripts(): void
+    {
+        $script = '<script>var a = 1;</script>';
+        $filter = new TemplateScriptFilter(new ScriptFinder(), new FileDriver());
+
+        $this->assertSame([$script, $script], $filter->filter($this->getBlock($this->templateFile), [$script, $script]));
+    }
+
+    /**
      * @dataProvider getInvalidTemplateFiles
      */
     public function testReturnsNothingWithoutReadableTemplate(mixed $templateFile): void

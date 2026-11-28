@@ -72,6 +72,15 @@ class AllowBlockTest extends TestCase
         $this->assertTrue((new AllowBlock($config))->allow($this->getBlock(true)));
     }
 
+    public function testSkipsModeCheckForBlockConfiguredViaDi(): void
+    {
+        $config = $this->createMock(Config::class);
+        $config->expects($this->never())->method('getMode');
+
+        $allowBlock = new AllowBlock($config, ['foo' => 'foo.bar']);
+        $this->assertTrue($allowBlock->allow($this->getBlock(null, 'foo.bar')));
+    }
+
     private function getAllowBlock(string $mode, array $allowedBlocks = []): AllowBlock
     {
         $config = $this->createMock(Config::class);
