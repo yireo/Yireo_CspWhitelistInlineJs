@@ -47,21 +47,23 @@ class CachedNonceWarning implements MessageInterface
     {
         if ($this->isVarnish()) {
             return (string)__(
-                'Yireo CspWhitelistInlineJs adds CSP nonces to inline scripts, but with Varnish these nonces are '
-                . 'cached and shared between visitors. Switch the CSP Utilities "Inline Script Mode" to "hash".'
+                'With Varnish, CSP nonces can not be used on cached pages, so Yireo CspWhitelistInlineJs adds '
+                . 'CSP hashes to the inline scripts of these pages instead. Switch the CSP Utilities '
+                . '"Inline Script Mode" to "hash" to use hashes on all pages.'
             );
         }
 
         return (string)__(
-            'Yireo CspWhitelistInlineJs adds CSP nonces to inline scripts, but with the Full Page Cache enabled, '
-            . 'these nonces are cached and shared between visitors. Install the module '
-            . 'Yireo_PageCacheCspNonceRegenerator or switch the CSP Utilities "Inline Script Mode" to "hash".'
+            'With the Full Page Cache enabled, CSP nonces can not be used on cached pages, so Yireo '
+            . 'CspWhitelistInlineJs adds CSP hashes to the inline scripts of these pages instead. Install the module '
+            . 'Yireo_PageCacheCspNonceRegenerator to keep using nonces, or switch the CSP Utilities '
+            . '"Inline Script Mode" to "hash".'
         );
     }
 
     public function getSeverity()
     {
-        return self::SEVERITY_MAJOR;
+        return self::SEVERITY_NOTICE;
     }
 
     private function isVarnish(): bool

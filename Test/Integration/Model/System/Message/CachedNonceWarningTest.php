@@ -4,6 +4,8 @@ namespace Yireo\CspWhitelistInlineJs\Test\Integration\Model\System\Message;
 
 use Magento\Framework\App\Cache\StateInterface as CacheState;
 use Magento\Framework\App\ObjectManager;
+use Magento\Framework\Module\Manager as ModuleManager;
+use Magento\Framework\Notification\MessageInterface;
 use Magento\Framework\Notification\MessageList;
 use PHPUnit\Framework\TestCase;
 use Yireo\CspWhitelistInlineJs\Model\System\Message\CachedNonceWarning;
@@ -39,7 +41,7 @@ class CachedNonceWarningTest extends TestCase
     public function testIsDisplayedWithNoncesAndBuiltInFullPageCache()
     {
         $this->getCacheState()->setEnabled('full_page', true);
-        $message = $this->getMessage();
+        $message = $this->getMessage(false);
         $this->assertTrue($message->isDisplayed());
         $this->assertStringContainsString('Yireo_PageCacheCspNonceRegenerator', $message->getText());
     }
@@ -74,9 +76,43 @@ class CachedNonceWarningTest extends TestCase
         $this->assertFalse($this->getMessage()->isDisplayed());
     }
 
-    private function getMessage(): CachedNonceWarning
+    /**
+     * @magentoConfigFixture current_store csp_utilities/settings/inline_script_mode nonce
+     * @magentoConfigFixture system/full_page_cache/caching_application 1
+     */
+    public function testIsHiddenWithBuiltInFullPageCacheAndNonceRegenerator()
     {
-        return ObjectManager::getInstance()->create(CachedNonceWarning::class);
+        $this->getCacheState()->setEnabled('full_page', true);
+        $this->assertFalse($this->getMessage(true)->isDisplayed());
+    }
+
+    /**
+     * @magentoConfigFixture current_store csp_utilities/settings/inline_script_mode nonce
+     * @magentoConfigFixture system/full_page_cache/caching_application 2
+     */
+    public function testIsDisplayedWithVarnishAndNonceRegenerator()
+    {
+        $this->getCacheState()->setEnabled('full_page', true);
+        $this->assertTrue($this->getMessage(true)->isDisplayed());
+    }
+
+    public function testIsOnlyANotice()
+    {
+        $this->assertSame(MessageInterface::SEVERITY_NOTICE, $this->getMessage()->getSeverity());
+    }
+
+    private function getMessage(?bool $nonceRegeneratorEnabled = null): CachedNonceWarning
+    {
+        $arguments = [];
+        if ($nonceRegeneratorEnabled !== null) {
+            $moduleManager = $this->createMock(ModuleManager::class);
+            $moduleManager->method('isEnabled')
+                ->with('Yireo_PageCacheCspNonceRegenerator')
+                ->willReturn($nonceRegeneratorEnabled);
+            $arguments['moduleManager'] = $moduleManager;
+        }
+
+        return ObjectManager::getInstance()->create(CachedNonceWarning::class, $arguments);
     }
 
     private function getCacheState(): CacheState
