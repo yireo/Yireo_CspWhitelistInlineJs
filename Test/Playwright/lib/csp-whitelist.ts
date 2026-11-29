@@ -67,11 +67,48 @@ export async function configureCsp(page: Page, theme: string, mode: WhitelistMod
  * Open the homepage, bypassing the full page cache, so the CSP header belongs to this very rendering
  */
 export async function openHomepage(page: Page): Promise<Response> {
-    const response = await page.goto('/?csp_whitelist_inline_js=' + Date.now());
-    expect(response, 'Homepage response').not.toBeNull();
+    return openPage(page, '/?csp_whitelist_inline_js=' + Date.now());
+}
+
+export async function openPage(page: Page, url: string): Promise<Response> {
+    const response = await page.goto(url);
+    expect(response, `Response of ${url}`).not.toBeNull();
     expect(response!.status()).toBe(200);
     await page.waitForLoadState('load');
     return response!;
+}
+
+export type CspViolation = {directive: string, content: string};
+
+/**
+ * Record all CSP violations of inline scripts, before any script of the page runs
+ *
+ * Violations of external scripts are dispatched to the document instead of the script element, so they are not recorded.
+ */
+export async function recordCspViolations(page: Page) {
+    await page.addInitScript(() => {
+        const violations: CspViolation[] = [];
+        (window as any).cspWhitelistViolations = violations;
+        document.addEventListener('securitypolicyviolation', event => {
+            const target = event.target;
+            if (!(target instanceof HTMLScriptElement)) {
+                return;
+            }
+
+            violations.push({
+                directive: event.effectiveDirective,
+                content: target.textContent ?? '',
+            });
+        }, true);
+    });
+}
+
+export async function getCspViolations(page: Page): Promise<CspViolation[]> {
+    return page.evaluate(() => (window as any).cspWhitelistViolations ?? []);
+}
+
+export function isViolationOf(violation: CspViolation, datasetKey: string): boolean {
+    return violation.content.includes(`document.body.dataset.${datasetKey} = `);
 }
 
 export async function getEnforcedScriptSrc(response: Response): Promise<string> {
