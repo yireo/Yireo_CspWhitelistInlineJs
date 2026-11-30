@@ -44,11 +44,8 @@ class HomepageTest extends AbstractController
     {
         $this->addInlineScriptBlock();
         $this->dispatch('/');
-        $this->assertResponseIsOk();
-        $this->assertMatchesRegularExpression(
-            '#<script nonce="[^"]+">var a = 1;</script>#',
-            (string)$this->getResponse()->getBody()
-        );
+        $response = $this->assertResponseIsOk();
+        $this->assertMatchesRegularExpression('#<script nonce="[^"]+">var a = 1;</script>#', (string)$response->getBody());
         $this->sendResponse();
 
         $logDirectory = $this->getLogDirectory();
@@ -103,11 +100,13 @@ class HomepageTest extends AbstractController
         );
     }
 
-    private function assertResponseIsOk(): void
+    private function assertResponseIsOk(): HttpResponse
     {
         $response = $this->getResponse();
         $this->assertInstanceOf(HttpResponse::class, $response);
         $this->assertSame(200, $response->getHttpResponseCode());
+
+        return $response;
     }
 
     private function getTemplateFile(): string
