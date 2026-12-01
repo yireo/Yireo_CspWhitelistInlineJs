@@ -137,6 +137,7 @@ class AddCspInlineScriptsTest extends TestCase
     /**
      * @magentoConfigFixture csp_whitelist_inline_js/settings/mode custom
      * @magentoCache full_page enabled
+     * @magentoConfigFixture current_store csp/policies/storefront/scripts/inline 0
      */
     public function testAddsHashInsteadOfNonceOnCacheablePagesInNonceMode()
     {
@@ -151,6 +152,7 @@ class AddCspInlineScriptsTest extends TestCase
     /**
      * @magentoConfigFixture csp_whitelist_inline_js/settings/mode custom
      * @magentoConfigFixture current_store csp_utilities/settings/inline_script_mode hash
+     * @magentoConfigFixture current_store csp/policies/storefront/scripts/inline 0
      */
     public function testAddsHashOnlyForStaticScriptsOfWhitelistedBlockInHashMode()
     {
