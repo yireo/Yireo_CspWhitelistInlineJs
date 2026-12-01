@@ -10,6 +10,7 @@ use Magento\Framework\Event\Observer;
 use Magento\Framework\Filesystem;
 use Magento\Framework\View\LayoutInterface;
 use PHPUnit\Framework\TestCase;
+use Yireo\CspUtilities\Collector\HashCollector;
 use Yireo\CspWhitelistInlineJs\Logger\ScriptLogger;
 use Yireo\CspWhitelistInlineJs\Observer\WriteLogs;
 use Yireo\CspWhitelistInlineJs\Test\Integration\Stub\InlineScriptBlock;
@@ -211,8 +212,14 @@ class AddCspInlineScriptsTest extends TestCase
      */
     private function getScriptSrcHashes(): array
     {
+        $objectManager = ObjectManager::getInstance();
+        $collected = $objectManager->get(DynamicCollector::class)->collect();
+        if (class_exists(HashCollector::class)) {
+            $collected = $objectManager->get(HashCollector::class)->collect($collected);
+        }
+
         $hashes = [];
-        foreach (ObjectManager::getInstance()->get(DynamicCollector::class)->collect() as $policy) {
+        foreach ($collected as $policy) {
             if ($policy instanceof FetchPolicy && $policy->getId() === 'script-src') {
                 $hashes = array_merge($hashes, array_keys($policy->getHashes()));
             }
