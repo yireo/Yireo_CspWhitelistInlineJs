@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 10 December 2026
+### Changed
+- README explains that CSP hashes of cached pages are restored by Yireo_CspUtilities
+
+### Fixed
+- Admin message no longer warns about CSP nonces being shared between visitors on cached pages; it now notes that cached pages receive CSP hashes instead
+
 ## [1.0.0] - 26 November 2026
 ### Added
 - Admin warning when CSP nonces may be cached by the Full Page Cache
