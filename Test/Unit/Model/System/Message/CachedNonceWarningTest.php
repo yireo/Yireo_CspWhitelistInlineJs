@@ -6,6 +6,7 @@ use Magento\Framework\App\Cache\StateInterface as CacheState;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Framework\Notification\MessageInterface;
+use Magento\Store\Model\ScopeInterface;
 use PHPUnit\Framework\TestCase;
 use Yireo\CspUtilities\Config\Config as CspUtilitiesConfig;
 use Yireo\CspWhitelistInlineJs\Model\System\Message\CachedNonceWarning;
@@ -76,7 +77,7 @@ class CachedNonceWarningTest extends TestCase
 
         $scopeConfig = $this->createMock(ScopeConfigInterface::class);
         $scopeConfig->method('getValue')
-            ->with('system/full_page_cache/caching_application')
+            ->with('system/full_page_cache/caching_application', ScopeInterface::SCOPE_STORE)
             ->willReturn((string)$cachingApplication);
 
         $moduleManager = $this->createMock(ModuleManager::class);

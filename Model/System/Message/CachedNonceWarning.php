@@ -6,6 +6,7 @@ use Magento\Framework\App\Cache\StateInterface as CacheState;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Framework\Notification\MessageInterface;
+use Magento\Store\Model\ScopeInterface;
 use Yireo\CspUtilities\Config\Config as CspUtilitiesConfig;
 
 class CachedNonceWarning implements MessageInterface
@@ -68,6 +69,11 @@ class CachedNonceWarning implements MessageInterface
 
     private function isVarnish(): bool
     {
-        return (int)$this->scopeConfig->getValue(self::CACHING_APPLICATION_PATH) === self::CACHING_APPLICATION_VARNISH;
+        $cachingApplication = (int)$this->scopeConfig->getValue(
+            self::CACHING_APPLICATION_PATH,
+            ScopeInterface::SCOPE_STORE
+        );
+
+        return $cachingApplication === self::CACHING_APPLICATION_VARNISH;
     }
 }

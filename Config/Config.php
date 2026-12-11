@@ -56,7 +56,10 @@ class Config
 
     private function resolveMode(): string
     {
-        $mode = (string)$this->scopeConfig->getValue('csp_whitelist_inline_js/settings/mode');
+        $mode = (string)$this->scopeConfig->getValue(
+            'csp_whitelist_inline_js/settings/mode',
+            ScopeConfigInterface::SCOPE_TYPE_DEFAULT
+        );
         if ($mode !== Mode::WHITELIST_ALL) {
             return Mode::WHITELIST_CUSTOM;
         }

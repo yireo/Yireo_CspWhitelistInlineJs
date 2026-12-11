@@ -37,6 +37,7 @@ class CachedNonceWarningTest extends TestCase
     /**
      * @magentoConfigFixture current_store csp_utilities/settings/inline_script_mode nonce
      * @magentoConfigFixture system/full_page_cache/caching_application 1
+     * @magentoConfigFixture current_store system/full_page_cache/caching_application 1
      */
     public function testIsDisplayedWithNoncesAndBuiltInFullPageCache()
     {
@@ -49,6 +50,7 @@ class CachedNonceWarningTest extends TestCase
     /**
      * @magentoConfigFixture current_store csp_utilities/settings/inline_script_mode nonce
      * @magentoConfigFixture system/full_page_cache/caching_application 2
+     * @magentoConfigFixture current_store system/full_page_cache/caching_application 2
      */
     public function testIsDisplayedWithNoncesAndVarnish()
     {
@@ -79,6 +81,7 @@ class CachedNonceWarningTest extends TestCase
     /**
      * @magentoConfigFixture current_store csp_utilities/settings/inline_script_mode nonce
      * @magentoConfigFixture system/full_page_cache/caching_application 1
+     * @magentoConfigFixture current_store system/full_page_cache/caching_application 1
      */
     public function testIsHiddenWithBuiltInFullPageCacheAndNonceRegenerator()
     {
@@ -89,6 +92,7 @@ class CachedNonceWarningTest extends TestCase
     /**
      * @magentoConfigFixture current_store csp_utilities/settings/inline_script_mode nonce
      * @magentoConfigFixture system/full_page_cache/caching_application 2
+     * @magentoConfigFixture current_store system/full_page_cache/caching_application 2
      */
     public function testIsDisplayedWithVarnishAndNonceRegenerator()
     {
