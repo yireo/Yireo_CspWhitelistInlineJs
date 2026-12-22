@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 22 December 2026
+### Fixed
+- Reading the configuration mode and the caching application now always uses an explicit scope
+
 ## [1.0.1] - 10 December 2026
 ### Changed
 - README explains that CSP hashes of cached pages are restored by Yireo_CspUtilities
