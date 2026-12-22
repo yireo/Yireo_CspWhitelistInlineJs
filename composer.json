@@ -29,5 +29,15 @@
         "psr-4": {
             "Yireo\\CspWhitelistInlineJs\\": ""
         }
+    },
+    "archive": {
+        "exclude": [
+            ".github",
+            ".gitlab-ci",
+            ".gitlab-ci.yml",
+            ".gitlab-ci-local-env",
+            "Test",
+            "MODULE.json"
+        ]
     }
 }
